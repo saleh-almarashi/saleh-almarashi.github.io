@@ -254,10 +254,10 @@ function home() {
   app.innerHTML = `
   <section class="hero"><svg class="medal" viewBox="0 0 268 268" role="img" aria-label="الشيخ صالح بن مصلح المرعشي"><defs><clipPath id="k8"><polygon points="${st8(118)}"/></clipPath><linearGradient id="q8" x2="0" y2="1"><stop stop-color="#2a4b86"/><stop offset="1" stop-color="#142a52"/></linearGradient></defs>
       <polygon points="${st8(132)}" fill="#142a52" stroke="#c5a869" stroke-width="2"/><polygon points="${st8(125)}" fill="none" stroke="#c5a869"/><polygon points="${st8(118)}" fill="url(#q8)" stroke="#c5a869" stroke-width="2"/><g clip-path="url(#k8)"><image href="assets/sheikh.webp" x="14" y="36" width="240" height="216.400"/></g></svg>
-    <div class="nm"><small${S.name ? '' : ' class="wide"'}>${S.name ? `أهلًا بك يا ${esc(S.name)} في دروس الشيخ` : 'دروس فضيلة الشيخ'}</small><h1>صالح بن مصلح المرعشي</h1><p>${lessonsN(all.count)}، ${setsN(CAT.series.length)}، ${n(Math.round(all.total / 3600))} ساعة</p></div></section>
-  ${last ? `<button class="cta resume" data-play="${last.v}" data-s="${last.s.id}"><span class="go">${PLAY}</span><span class="tx">
+    <div class="nm"><h1><small>الجامع لدروس فضيلة الشيخ</small> صالح بن مصلح المرعشي</h1><p>${lessonsN(all.count)}، ${setsN(CAT.series.length)}، ${n(Math.round(all.total / 3600))} ساعة</p></div></section>
+  ${last ? `<button class="cta resume" data-play="${last.v}" data-s="${last.s.id}"><span class="go">${PLAY}</span><span class="tx">${S.name ? `<small>أهلًا بك يا ${esc(S.name)}</small>` : ''}
       <small>${last.next ? 'درسك التالي' : at > 5 ? `أكمل من ${fmtDur(at)}` : 'أكمل درسك'} في ${esc(last.s.title)}</small><b>${esc(CAT.videos[last.v].t)}</b></span></button>`
-    : `<p class="cta resume lead"><span class="tx"><b>اختر علمًا وابدأ</b><small>تمتلئ وردة كل علم بالذهبي كلما أتممت من دروسه.</small></span></p>`}
+    : `<p class="cta resume lead"><span class="tx"><b>${S.name ? `أهلًا بك يا ${esc(S.name)}، ` : ''}اختر علمًا وابدأ</b><small>تمتلئ وردة كل علم بالذهبي كلما أتممت من دروسه.</small></span></p>`}
   <ul class="fields">${liveCats().map(c => { const st = catStats(c.id), nw = inCat(c.id).flatMap(s => s.videos).filter(isNew).length;
     return `<li><a href="#/c/${c.id}">${rose(st.pct)}<span class="tx"><b>${esc(c.title).replace(/ (.*)/, '<span> $1</span>')}</b><small>${st.started ? `${n(st.done)} من ${n(st.count)}` : lessonsN(st.count)}</small>${nw ? `<em class="tag">${n(nw)} جديد</em>` : ''}</span></a></li>`; }).join('')}</ul>
   ${week()}
@@ -603,7 +603,7 @@ $('#resetBtn').onclick = () => {
   S.last = null; S.lastAt = now; save(true); refresh();
 };
 /* ---------------- التشغيل ---------------- */
-const APP_V = '8';
+const APP_V = '9';
 async function checkVersion() {
   try {
     const v = (await (await fetch('version.txt', { cache: 'no-store' })).text()).trim();
