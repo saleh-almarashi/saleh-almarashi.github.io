@@ -46,6 +46,7 @@ main:focus{outline:0}
 .nm{position:relative;margin-top:-46px;padding:42px 12px 46px;background:linear-gradient(#142a5200,#142a52 40px)}
 .nm small{display:block;color:var(--gold-l);font-size:24px;font-weight:400;line-height:1.5}
 .hero h1{font-size:clamp(36px,11.100vw,46px);line-height:1.4;white-space:nowrap}
+.khatt{display:block;font:600 .95em/2.35 'Noto Nastaliq Urdu',var(--head);margin:1px 0 7px}
 .nm p{margin:7px 0 0;color:var(--gold-l);font-size:15px}
 .rose{flex:none;width:50px;height:50px}
 .rose path{fill:var(--card);stroke:#b08f4a}.rose path.f{fill:#c5a869}.rose polygon{fill:var(--c)}
@@ -201,12 +202,12 @@ main:focus{outline:0}
   body,body.playing-on{padding-bottom:60px}
   .tabs{position:sticky;top:0;bottom:auto;border:0;border-bottom:1px solid #c5a869;padding:8px max(20px,calc(50vw - 520px));gap:4px}
   .tabs a{flex:none;flex-direction:row;gap:8px;font-size:15px;padding:0 16px;min-height:46px}
-  .tabs .brand{display:flex;margin-inline-end:auto;padding:0;font:700 24px/1 var(--head);color:#fff}
+  .tabs .brand{display:flex;margin-inline-end:auto;padding:0;align-items:baseline;align-self:center;gap:7px;white-space:nowrap;font:700 clamp(19px,2.200vw,25px)/1.6 var(--head);color:#fff}.tabs .brand small{font-size:1em;font-weight:400;color:var(--gold-l)}
   .tabs b{position:static}
   .hero{display:grid;grid-template-columns:1fr 360px;align-items:center;padding:26px max(20px,calc(50vw - 540px)) 56px}
   .medal{order:2;width:360px}
   .nm{margin:0;padding:34px 30px 38px;background:#142a52;border:1px solid #c5a869;box-shadow:0 0 0 4px #142a52,0 0 0 5px #c5a869;margin-inline-end:36px}
-  .hero h1{font-size:60px}.nm small{font-size:32px}.nm p{font-size:19px}
+  .hero h1{font-size:60px}.nm small{font-size:32px}.khatt{font-size:1.08em;margin:0 0 16px}.nm p{font-size:19px}
   .resume{margin:-34px auto 18px;max-width:640px}
   .fields{grid-template-columns:repeat(3,1fr);gap:16px}.fields a{padding:18px 24px;gap:18px;min-height:116px}.fields b{font-size:29px}.fields .rose{width:68px;height:68px}
   .fields a:hover{border-color:var(--gold)}
@@ -218,3 +219,4 @@ main:focus{outline:0}
   .board{grid-template-columns:auto 1fr;align-items:center;gap:10px 40px}.board .cats{grid-area:1/2/3/3}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:359px){.fields a{padding-inline:8px;gap:6px}.fields .rose{width:36px;height:36px}.fields b{font-size:21px}}
