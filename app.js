@@ -603,7 +603,7 @@ $('#resetBtn').onclick = () => {
   S.last = null; S.lastAt = now; save(true); refresh();
 };
 /* ---------------- التشغيل ---------------- */
-const APP_V = '10';
+const APP_V = '11';
 async function checkVersion() {
   try {
     const v = (await (await fetch('version.txt', { cache: 'no-store' })).text()).trim();
