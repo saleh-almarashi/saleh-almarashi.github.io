@@ -8,6 +8,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:76px}
+html,body{overflow-x:clip}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.75 "Noto Naskh Arabic",serif;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
 body.playing-on{padding-bottom:calc(430px + env(safe-area-inset-bottom))}
 a{color:inherit}button,input{font:inherit;color:inherit}button{cursor:pointer}
