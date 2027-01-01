@@ -37,6 +37,7 @@
     <button class="btn ghost" id="themeBtn">تبديل الوضع الليلي</button>
     <p>يُحفظ تقدّمك تلقائيًا في هذا المتصفّح. لنقله إلى جهاز آخر، صدّره هنا ثم استورده هناك.</p>
     <div class="inl"><button class="btn ghost" id="exportBtn">تصدير التقدّم</button><label class="btn ghost">استيراد ملف<input type="file" id="importFile" accept="application/json" hidden></label></div>
+    <p>يعدّ الموقع الزوار والدروس وساعات الاستماع إجمالًا، دون اسم أحد أو هويته.</p>
     <details><summary>مسح التقدّم</summary><button class="btn danger" id="resetBtn">مسح كل التقدّم</button></details>
   </div>
 </section>
@@ -53,6 +54,7 @@
 </section>
 
 <div id="toast" role="status" aria-live="polite"></div>
+<script>/* رابط العدّاد: أعداد مجمّعة بلا هوية */window.COUNT_URL = "";</script>
 <script src="firebase-config.js?v=11"></script>
 <script src="app.js?v=11"></script>
 </body>

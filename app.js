@@ -472,6 +472,45 @@ function refresh() {
   route();
   window.scrollTo({ top: y, behavior: 'instant' });
 }
+/* ---------------- العدّاد ----------------
+   أعداد مجمّعة فقط: زائر جديد، زيارة اليوم، وثواني الاستماع لكل درس. لا يُرسل اسم ولا معرّف ولا تقدّم أحد. */
+const COUNT = { buf: {}, m: null, at: 0 };
+const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
+function countMem() {
+  if (!COUNT.m) { try { COUNT.m = JSON.parse(localStorage.getItem('marashi.count')) || {}; } catch (e) { COUNT.m = {}; } }
+  if (COUNT.m.day !== today()) COUNT.m = { old: COUNT.m.old, day: today(), isNewDay: 1, b: [], d: [] };
+  return COUNT.m;
+}
+function countSend(extra) {
+  if (!window.COUNT_URL) return;
+  const l = Object.entries(COUNT.buf).filter(([, x]) => x.b || x.d || x.s >= 1).map(([v, x]) => ({ v, t: CAT.videos[v]?.t || '', s: Math.round(x.s), b: x.b, d: x.d }));
+  if (!l.length && !extra) return;
+  for (const { v } of l) COUNT.buf[v] = { s: 0, b: 0, d: 0, sum: COUNT.buf[v].sum };
+  const body = JSON.stringify({ ...extra, l });
+  // نص بسيط: لا يحتاج إذنًا مسبقًا من المتصفّح، ويصل ولو أُغلقت الصفحة
+  try { fetch(window.COUNT_URL, { method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true, body }).catch(() => {}); } catch (e) {}
+}
+function countVisit() {
+  if (!window.COUNT_URL) return;
+  const m = countMem(); if (!m.isNewDay) return;
+  const isNew = m.old ? 0 : 1; m.old = 1; delete m.isNewDay; countSave();
+  countSend({ n: isNew, d: 1 });
+}
+const countSave = () => { try { localStorage.setItem('marashi.count', JSON.stringify(COUNT.m)); } catch (e) {} };
+function countTick(playing) {       // يُستدعى كل أربع ثوانٍ وعند كل تغيّر في المشغّل
+  const now = Date.now(), gap = COUNT.at ? Math.min(90, (now - COUNT.at) / 1000) : 0, v = COUNT.v;
+  if (gap && v) {
+    const x = COUNT.buf[v] || (COUNT.buf[v] = { s: 0, b: 0, d: 0, sum: 0 }), m = countMem();
+    x.s += gap; x.sum += gap;
+    if (x.sum >= 30 && !m.b.includes(v)) { m.b.push(v); x.b = 1; countSave(); }
+    if (x.s >= 300) countSend();
+  }
+  COUNT.at = playing && cur ? now : 0; COUNT.v = cur ? cur.v : null;
+}
+function countDone(v) {
+  const m = countMem(); if (m.d.includes(v)) return;
+  m.d.push(v); (COUNT.buf[v] || (COUNT.buf[v] = { s: 0, b: 0, d: 0, sum: 0 })).d = 1; countSave();
+}
 /* ---------------- المشغّل ---------------- */
 let YTP = null, ytReady = null, cur = null, tick = 0;
 function loadYT() {
@@ -484,6 +523,7 @@ function loadYT() {
 }
 async function play(v, sid) {
   const s = BY_ID[sid] || SERIES_OF[v];
+  countTick(false);
   cur = { v, s: s ? s.id : null, started: Date.now() };
   const dock = $('#playerDock'); if (dock.hidden) dock.classList.remove('min'); dock.hidden = false; document.body.classList.add('playing-on');
   $('#pTitle').textContent = CAT.videos[v]?.t || '';
@@ -512,19 +552,21 @@ async function play(v, sid) {
 function track(force) {
   if (!YTP || !cur || typeof YTP.getCurrentTime !== 'function') return;
   const st = YTP.getPlayerState();
+  countTick(st === 1);
   if (!(st === 1 || (force && (st === 2 || st === 3)))) return;
   const t = YTP.getCurrentTime(), d = YTP.getDuration();
   if (!(t > 0)) return;
   const p = S.p[cur.v] || (S.p[cur.v] = { t: 0 });
   p.t = t; if (d) p.d = Math.round(d); p.at = Date.now();
-  if (d && t / d >= DONE_AT && !p.done) { p.done = true; toast('أحسنت! أتممت هذا الدرس'); refreshSoft(); }
+  if (d && t / d >= DONE_AT && !p.done) { p.done = true; countDone(cur.v); toast('أحسنت! أتممت هذا الدرس'); refreshSoft(); }
   $('#pBar').style.width = d ? (t / d * 100) + '%' : 0;
   save();
   liveUpdate();
 }
 function onState(e) {
+  countTick(e.data === 1);
   if (e.data === 0 && cur) {      // انتهى
-    const p = S.p[cur.v] || (S.p[cur.v] = {}); p.done = true; p.at = Date.now(); save(true);
+    const p = S.p[cur.v] || (S.p[cur.v] = {}); if (!p.done) countDone(cur.v); p.done = true; p.at = Date.now(); save(true);
     refreshSoft();
     const nx = neighbor(1);
     const was = cur;
@@ -570,7 +612,7 @@ $('#pYT').onclick = () => {
 };
 $('#pMeta').onclick = () => { if (cur && cur.s) location.hash = '#/s/' + encodeURIComponent(cur.s); };
 // عند إغلاق الموقع أو الانتقال عنه: احفظ الموضع فورًا محليًا وفي السحابة
-const flush = () => { track(true); save(true); cloudPush(true); };
+const flush = () => { track(true); save(true); cloudPush(true); countSend(); };
 window.addEventListener('pagehide', flush);
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 /* ---------------- التصدير والاستيراد ---------------- */
@@ -629,6 +671,7 @@ async function init() {
   for (const v in CAT.videos) if (!S.seen[v]) S.seen[v] = first ? 1 : now;
   delete S.fresh; save();
   route();
+  countVisit();
 }
 init();
 })();
